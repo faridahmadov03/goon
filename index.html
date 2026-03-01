@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.C.H.I.C.K.S.A.L.</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --core-start: #ff416c;
+            --core-end: #ff4b2b;
+            --glow: 0 0 20px rgba(255, 65, 108, 0.6), 0 0 40px rgba(255, 75, 43, 0.4);
+            --message-cyan: #00f2fe;
+            --message-magenta: #4facfe;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #0a0a12 0%, #000000 100%);
+            font-family: 'Inter', system-ui, sans-serif;
+            overflow: hidden;
+            perspective: 1000px; /* Für 3D-Effekte */
+        }
+
+        /* ----- STAGE 1: THE ACTIVE CORE ----- */
+        #core-button {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, var(--core-start), var(--core-end));
+            border-radius: 50%;
+            border: 4px solid #fff;
+            box-shadow: var(--glow);
+            cursor: pointer;
+            transition: all 0.2s ease-out;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+            animation: corePulse 2s infinite ease-in-out;
+        }
+
+        #core-button span {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            pointer-events: none;
+            text-align: center;
+            line-height: 1.2;
+            animation: textFlicker 3s infinite;
+        }
+
+        #core-button:hover {
+            transform: scale(1.1) rotateX(10deg);
+            box-shadow: 0 0 50px rgba(255, 65, 108, 0.9), 0 0 100px rgba(255, 75, 43, 0.7);
+        }
+
+        #core-button:active {
+            transform: scale(0.95);
+        }
+
+        /* ----- STAGE 2: THE REVEAL STAGE ----- */
+        #reveal-stage {
+            display: none;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 20;
+            overflow: hidden;
+        }
+
+        /* Cineastische Feuerwerk-Maske */
+        #fireworks-bg-mask {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(0,0,0,0) 0%, rgba(0,0,0,0.8) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #message-container {
+            width: 90%;
+            max-width: 800px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Die Nachricht, die aus Partikeln geformt wird */
+        #message {
+            font-size: 4rem;
+            font-weight: 900;
+            margin: 0;
+            background: linear-gradient(to right, #fff, var(--message-cyan), var(--message-magenta), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(255,255,255,0.3);
+            opacity: 0; /* Wir machen sie sichtbar durch eine Animation */
+            animation: textForm 3s ease-out forwards 0.5s, textGlowPersistence 5s infinite 3.5s;
+        }
+
+        @media (max-width: 768px) {
+            #message { font-size: 2.5rem; }
+        }
+
+        /* ----- ANIMATIONS ----- */
+
+        @keyframes corePulse {
+            0% { transform: scale(1) translateY(0px); box-shadow: var(--glow); }
+            50% { transform: scale(1.03) translateY(-10px); box-shadow: 0 0 40px rgba(255, 65, 108, 0.8), 0 0 80px rgba(255, 75, 43, 0.6); }
+            100% { transform: scale(1) translateY(0px); box-shadow: var(--glow); }
+        }
+
+        @keyframes textFlicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; }
+            20%, 22%, 24%, 55% { opacity: 0.5; }
+        }
+
+        /* Die Explosion des Kerns */
+        @keyframes coreActivate {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(15); opacity: 0.2; filter: blur(10px); }
+            100% { transform: scale(30); opacity: 0; filter: blur(20px); }
+        }
+
+        /* Die Nachricht formt sich */
+        @keyframes textForm {
+            0% { opacity: 0; transform: scale(0.8) translateY(50px); filter: blur(10px); }
+            50% { opacity: 0.8; transform: scale(1.05) translateY(-10px); filter: blur(2px); }
+            100% { opacity: 1; transform: scale(1) translateY(0px); filter: blur(0px); }
+        }
+
+        /* Permanentes Glühen nach der Formung */
+        @keyframes textGlowPersistence {
+            0% { text-shadow: 0 0 15px rgba(255,255,255,0.3); }
+            50% { text-shadow: 0 0 25px rgba(0, 242, 254, 0.6), 0 0 40px rgba(79, 172, 254, 0.4); }
+            100% { text-shadow: 0 0 15px rgba(255,255,255,0.3); }
+        }
+
+        /* Screen Shake Effekt */
+        .screen-shake {
+            animation: screenShake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+            transform: translate3d(0, 0, 0);
+            backface-visibility: hidden;
+            perspective: 1000px;
+        }
+
+        @keyframes screenShake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+            40%, 60% { transform: translate3d(8px, 0, 0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="core-button">
+        <span>NICHT<br>AKTIVIEREN</span>
+    </div>
+
+    <div id="reveal-stage">
+        <div id="fireworks-bg-mask">
+            <div id="message-container">
+                <p id="message">Viel Erfolg beim Praktikum morgen, pretty 🍀🎆</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const coreButton = document.getElementById('core-button');
+        const revealStage = document.getElementById('reveal-stage');
+        const message = document.getElementById('message');
+
+        coreButton.addEventListener('click', function() {
+            // 1. Kern explodiert visuell (Hintergrund-Animation)
+            coreButton.style.animation = 'coreActivate 0.8s ease-out forwards';
+            document.body.classList.add('screen-shake');
+
+            // 2. Warte kurz für den cineastischen Effekt, dann wechsle die Stage
+            setTimeout(() => {
+                coreButton.style.display = 'none';
+                revealStage.style.display = 'flex';
+                document.body.classList.remove('screen-shake');
+            }, 600);
+
+            // 3. Feuerwerk-Kettenreaktion auslösen (Sequenzielles Confetti)
+            triggerCineamticFireworks();
+        });
+
+        function triggerCineamticFireworks() {
+            const count = 300;
+            const defaults = {
+                origin: { y: 0.8 },
+                zIndex: 30,
+                gravity: 1.2,
+                drift: 0.2
+            };
+
+            function fire(particleRatio, opts) {
+                confetti({
+                    ...defaults,
+                    ...opts,
+                    particleCount: Math.floor(count * particleRatio)
+                });
+            }
+
+            // Kette von Explosionen über 3 Sekunden
+            
+            // 0.5s: Die erste Eruption (Zentral)
+            setTimeout(() => {
+                fire(0.4, { spread: 50, startVelocity: 60, colors: ['#ff416c', '#fff', '#4facfe'] });
+            }, 500);
+
+            // 1.0s: Zwei seitliche Ausbrüche
+            setTimeout(() => {
+                fire(0.2, { spread: 90, startVelocity: 45, origin: { x: 0.3, y: 0.7 }, colors: ['#fff', '#00f2fe'] });
+                fire(0.2, { spread: 90, startVelocity: 45, origin: { x: 0.7, y: 0.7 }, colors: ['#fff', '#ff4b2b'] });
+            }, 1000);
+
+            // 1.8s: Ein gewaltiger, langsamer "Goldregen"
+            setTimeout(() => {
+                confetti({
+                    particleCount: 150,
+                    spread: 180,
+                    startVelocity: 30,
+                    gravity: 0.6,
+                    scalar: 1.5,
+                    ticks: 300,
+                    origin: { y: 0.5 },
+                    colors: ['#fff', '#eac53e'], // Gold/Weiß
+                    shapes: ['circle']
+                });
+            }, 1800);
+
+            // 2.5s: Finaler, sehr breiter Cyan/Magenta Burst direkt hinter der Nachricht
+            setTimeout(() => {
+                fire(0.35, { spread: 160, startVelocity: 70, origin: { y: 0.4 }, colors: ['#00f2fe', '#4facfe', '#fff'] });
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
